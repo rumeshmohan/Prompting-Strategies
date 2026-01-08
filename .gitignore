@@ -1,0 +1,5 @@
+.env
+__pycache__/
+output/*.xlsx
+.ipynb_checkpoints/
+.venv/

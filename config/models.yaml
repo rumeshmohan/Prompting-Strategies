@@ -1,0 +1,21 @@
+# config/models.yaml
+
+# Model Tiers:
+# - general: Fast, cost-effective for most tasks
+# - strong: Higher capability, more expensive
+# - reason: Specialized reasoning models for CoT/ToT
+
+openai:
+  general: gpt-4o-mini
+  strong: gpt-4o
+  reason: o1-mini  
+
+google:
+  general: gemini-2.0-flash-exp
+  strong: gemini-2.0-flash-thinking-exp
+  reason: gemini-1.5-pro
+
+groq:
+  general: llama-3.1-8b-instant
+  strong: llama-3.3-70b-versatile 
+  reason: llama-3.3-70b-versatile
