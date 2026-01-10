@@ -1,0 +1,31 @@
+MiniProject00/
+├── .env
+├── .env.example
+├── .gitignore
+├── .python-version
+├── pyproject.toml
+├── uv.lock
+├── README.md
+├── config/
+│   ├── config.yaml
+│   └── models.yaml
+├── data/
+│   ├── incidents.txt
+│   ├── news_feed.txt
+│   ├── sample_messages.txt
+│   ├── scenarios.txt
+│   └── synthesized_for_part4.txt
+├── notebooks/
+│   ├── part0_verification.ipynb
+│   ├── part1_contract_few_shot.ipynb
+│   ├── part2_stability_experiment.ipynb
+│   ├── part3_logi_comm.ipynb
+│   ├── part4_the_budget_keeper.ipynb
+│   └── part5_news_feed_ext.ipynb
+├── output/
+└── utils/
+    ├── config_loader.py
+    ├── llm_client.py
+    ├── prompts.py
+    ├── router.py
+    └── token_utils.py
