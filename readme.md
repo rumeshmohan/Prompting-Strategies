@@ -8,6 +8,8 @@
 [![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white)](https://openai.com)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev)
 [![Groq](https://img.shields.io/badge/Groq-F55036?style=for-the-badge&logo=groq&logoColor=white)](https://groq.com)
+[![Mistral AI](https://img.shields.io/badge/Mistral%20AI-FF7000?style=for-the-badge&logo=mistral&logoColor=white)](https://mistral.ai)
+[![Cohere](https://img.shields.io/badge/Cohere-39594D?style=for-the-badge&logo=cohere&logoColor=white)](https://cohere.com)
 
 *Build resilient, provider-agnostic AI systems with advanced prompt engineering patterns*
 
@@ -26,7 +28,7 @@
 
 ## 📋 Overview
 
-This repository contains the implementation of **Mini Project 00** for the AI Engineer Essentials Bootcamp. The project demonstrates how to build a **modular, production-ready AI pipeline** that seamlessly integrates multiple Large Language Model providers—**OpenAI**, **Google Gemini**, and **Groq**—into a unified, extensible workflow.
+This repository contains the implementation of **Mini Project 00** for the AI Engineer Essentials Bootcamp. The project demonstrates how to build a **modular, production-ready AI pipeline** that seamlessly integrates multiple Large Language Model providers—**OpenAI**, **Google Gemini**, **Groq**, **Mistral AI**, and **Cohere**—into a unified, extensible workflow.
 
 ### Why This Matters
 
@@ -45,7 +47,7 @@ In production environments, relying on a single LLM provider creates risk. This 
 Centralized YAML-based configuration separates concerns between system behaviors and model definitions, enabling environment-specific overrides without code changes.
 
 ### 🔄 Provider Abstraction Layer
-A unified client interface allows seamless switching between OpenAI, Gemini, and Groq with zero code modifications—just update your config.
+A unified client interface allows seamless switching between OpenAI, Gemini, Groq, Mistral, and Cohere with zero code modifications—just update your config.
 
 ### 📝 Advanced Prompt Engineering
 Structured prompt management using a typed template registry supporting:
@@ -74,21 +76,23 @@ MiniProject00/
 │   └── models.yaml             # Model tier definitions (General/Strong/Reason)
 │
 ├── 📁 data/                    # Input Datasets
-│   ├── financial/              # Financial reports and data
-│   ├── news/                   # Simulated news feeds
-│   └── contracts/              # Legal document samples
+│   ├── incidents.txt           # Incident data samples
+│   ├── news_feed.txt           # Simulated news feeds
+│   ├── sample_messages.txt     # Message classification samples
+│   ├── scenarios.txt           # Test scenarios
+│   └── synthesized_for_part4.txt # Synthesized data for budget experiments
 │
 ├── 📁 notebooks/               # Interactive Implementation
 │   ├── part0_verification.ipynb
-│   ├── part1_contract_analysis.ipynb
+│   ├── part1_contract_few_shot.ipynb
 │   ├── part2_stability_experiment.ipynb
-│   ├── part3_logic_communication.ipynb
-│   ├── part4_budget_keeper.ipynb
-│   └── part5_news_extraction.ipynb
+│   ├── part3_logi_comm.ipynb
+│   ├── part4_the_budget_keeper.ipynb
+│   └── part5_news_feed_ext.ipynb
 │
 ├── 📁 output/                  # Generated Artifacts
-│   ├── reports/                # Analysis outputs
-│   └── logs/                   # Execution logs
+│   ├── classified_messages.xlsx # Message classification results
+│   └── flood_report.xlsx       # Flood analysis report
 │
 ├── 📁 utils/                   # Core Engineering Utilities
 │   ├── config_loader.py        # Singleton configuration manager
@@ -99,6 +103,7 @@ MiniProject00/
 │
 ├── .env.example                # Environment variable template
 ├── pyproject.toml              # Project dependencies (uv managed)
+├── uv.lock                     # Dependency lock file
 └── README.md                   # You are here
 ```
 
@@ -112,7 +117,7 @@ MiniProject00/
 |-------------|---------|---------|
 | Python | 3.11+ | Runtime environment |
 | uv | Latest | Fast dependency management |
-| API Keys | — | OpenAI, Gemini, Groq access |
+| API Keys | — | OpenAI, Gemini, Groq, Mistral, Cohere access |
 
 ### Installation
 
@@ -146,6 +151,8 @@ Edit `.env` with your API credentials:
 OPENAI_API_KEY=sk-your-openai-key-here
 GEMINI_API_KEY=your-google-gemini-key-here
 GROQ_API_KEY=gsk_your-groq-key-here
+MISTRAL_API_KEY=your-mistral-key-here
+COHERE_API_KEY=your-cohere-key-here
 ```
 
 ### Running the Project
@@ -181,11 +188,11 @@ The project is structured as a learning journey across six notebooks:
 | Part | Notebook | Focus Area | Key Concepts |
 |------|----------|------------|--------------|
 | **0** | `part0_verification.ipynb` | Environment Setup | Provider connectivity, API validation |
-| **1** | `part1_contract_analysis.ipynb` | Document Intelligence | Few-shot prompting, entity extraction |
+| **1** | `part1_contract_few_shot.ipynb` | Document Intelligence | Few-shot prompting, entity extraction |
 | **2** | `part2_stability_experiment.ipynb` | Model Behavior | Temperature effects, determinism testing |
-| **3** | `part3_logic_communication.ipynb` | Advanced Reasoning | Chain-of-Thought, Tree-of-Thought patterns |
-| **4** | `part4_budget_keeper.ipynb` | Cost Optimization | Token budgets, context management |
-| **5** | `part5_news_extraction.ipynb` | Data Pipelines | JSON extraction, structured outputs |
+| **3** | `part3_logi_comm.ipynb` | Advanced Reasoning | Chain-of-Thought, Tree-of-Thought patterns |
+| **4** | `part4_the_budget_keeper.ipynb` | Cost Optimization | Token budgets, context management |
+| **5** | `part5_news_feed_ext.ipynb` | Data Pipelines | JSON extraction, structured outputs |
 
 ---
 
@@ -207,6 +214,16 @@ providers:
     general: gemini-1.5-flash
     strong: gemini-1.5-pro
     reason: gemini-1.5-pro
+  
+  mistral:
+    general: mistral-small-latest
+    strong: mistral-large-latest
+    reason: mistral-large-latest
+  
+  cohere:
+    general: command-r
+    strong: command-r-plus
+    reason: command-r-plus
 ```
 
 ### Adjusting Parameters
