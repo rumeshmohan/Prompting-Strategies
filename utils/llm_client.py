@@ -3,10 +3,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 from tenacity import retry, stop_after_attempt, wait_exponential
 
-# Import individual SDKs
+# SDK Imports
 from groq import Groq
 from google import genai
 from openai import OpenAI
+from mistralai import Mistral
+import cohere
 
 from .config_loader import get_default_temperature, get_default_max_tokens
 from .router import pick_model
@@ -27,26 +29,22 @@ class LLMClient:
             self.client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
         elif self.provider == "openai":
             self.client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+        elif self.provider == "cohere":
+            self.client = cohere.ClientV2(api_key=os.getenv("COHERE_API_KEY"))
+        elif self.provider == "mistral":
+            self.client = Mistral(api_key=os.getenv("MISTRAL_API_KEY"))
         else:
             raise ValueError(f"Unsupported provider: {self.provider}")
 
-    # Added temperature and max_tokens to the signature
-    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=4, max=60))
+    # Increased wait time to handle Mistral/Groq rate limits (Status 429)
+    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=2, min=5, max=60))
     def chat(self, messages: list, task_type: str = "classification", temperature: float = None, max_tokens: int = None):
-        """
-        Executes a chat completion. 
-        If temperature or max_tokens are provided, they override the config defaults.
-        """
-        # Determine defaults based on task_type from config_loader
-        default_temp = get_default_temperature(task_type)
-        default_max = get_default_max_tokens(task_type)
+        """Executes a chat completion across different providers with a unified output."""
+        temp = temperature if temperature is not None else get_default_temperature(task_type)
+        max_tok = max_tokens if max_tokens is not None else get_default_max_tokens(task_type)
 
-        # Use manual override if provided, otherwise use config default
-        temp = temperature if temperature is not None else default_temp
-        max_tok = max_tokens if max_tokens is not None else default_max
-
-        # Provider-specific execution logic
-        if self.provider == "groq" or self.provider == "openai":
+        # 1. OpenAI & Groq (Standard Completions)
+        if self.provider in ["openai", "groq"]:
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
@@ -58,8 +56,41 @@ class LLMClient:
                 "usage": response.usage
             }
 
+        # 2. Mistral (Handles Multi-part Content and Reasoning chunks)
+        elif self.provider == "mistral":
+            response = self.client.chat.complete(
+                model=self.model,
+                messages=messages,
+                temperature=temp,
+                max_tokens=max_tok
+            )
+            content = response.choices[0].message.content
+            # Handle list-based responses (TextChunks/ThinkChunks)
+            if isinstance(content, list):
+                text_out = "".join([chunk.text for chunk in content if hasattr(chunk, 'text')])
+            else:
+                text_out = content
+            return {
+                "text": text_out.strip(),
+                "usage": response.usage
+            }
+
+        # 3. Cohere V2
+        elif self.provider == "cohere":
+            response = self.client.chat(
+                model=self.model,
+                messages=messages,
+                temperature=temp,
+                max_tokens=max_tok
+            )
+            return {
+                "text": response.message.content[0].text.strip(),
+                "usage": response.usage
+            }
+
+        # 4. Google Gemini (Vertex/GenAI API)
         elif self.provider == "google":
-            # Gemini uses a different request structure
+            # Extract only the last user message for simple prompt processing
             prompt_content = messages[-1]["content"]
             response = self.client.models.generate_content(
                 model=self.model,
@@ -70,3 +101,5 @@ class LLMClient:
                 "text": response.text.strip(),
                 "usage": response.usage_metadata
             }
+
+        raise ValueError(f"Provider {self.provider} logic not implemented.")

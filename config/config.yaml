@@ -4,6 +4,8 @@ providers:
     - openai
     - google
     - groq
+    - cohere
+    - mistral
   default: groq  # Switched to Groq for higher rate limits and speed
 
 models:
